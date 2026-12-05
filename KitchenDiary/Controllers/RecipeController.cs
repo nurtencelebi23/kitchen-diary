@@ -137,5 +137,52 @@ namespace KitchenDiary.Controllers
                 return View(model);
             }
         }
+        // GET: /Recipe/Edit/3
+        [HttpGet]
+        public IActionResult Edit(int id)
+        {
+            var recipe = _context.Recipes.Find(id);
+            if (recipe == null)
+            {
+                return NotFound();
+            }
+
+            ViewBag.Categories = new SelectList(_context.Categories, "Id", "Name", recipe.CategoryId);
+            return View(recipe);
+        }
+
+        // POST: /Recipe/Edit
+        [HttpPost]
+        public IActionResult Edit(Recipe updatedRecipe)
+        {
+            var recipe = _context.Recipes.Find(updatedRecipe.Id);
+            if (recipe == null)
+            {
+                return NotFound();
+            }
+
+            recipe.Title = updatedRecipe.Title;
+            recipe.Description = updatedRecipe.Description;
+            recipe.PrepTime = updatedRecipe.PrepTime;
+            recipe.CookTime = updatedRecipe.CookTime;
+            recipe.Servings = updatedRecipe.Servings;
+            recipe.CategoryId = updatedRecipe.CategoryId;
+
+            _context.SaveChanges();
+            return RedirectToAction("Index");
+        }
+
+        // GET veya POST: /Recipe/Delete/3
+        public IActionResult Delete(int id)
+        {
+            var recipe = _context.Recipes.Find(id);
+            if (recipe != null)
+            {
+                _context.Recipes.Remove(recipe);
+                _context.SaveChanges();
+            }
+
+            return RedirectToAction("Index");
+        }
     }
 }
