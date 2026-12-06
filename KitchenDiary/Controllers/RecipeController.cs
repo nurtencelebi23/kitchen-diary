@@ -94,7 +94,7 @@ namespace KitchenDiary.Controllers
             }
 
             // Açılır liste için: "Id" arka planda gönderilen değer, "Name" ekranda görünen yazı.
-            //Kategori ismini, Tarifte tutmadığımız için
+            // Kategori ismini Tarifte tutmadığımız için
             ViewBag.Categories = new SelectList(_context.Categories, "Id", "Name");
 
             // Form boş bir ViewModel nesnesine bağlanır.
@@ -222,9 +222,9 @@ namespace KitchenDiary.Controllers
         }
 
         // POST: /Recipe/Edit
-        // Güncellenen tarif bilgilerini, malzemeleri ve adımları veritabanına kaydeder
+        // Güncellenen tarif bilgilerini, malzemeleri, adımları ve görseli veritabanına kaydeder
         [HttpPost]
-        public IActionResult Edit(Recipe updatedRecipe, string? ingredientsText, string? stepsText)
+        public IActionResult Edit(Recipe updatedRecipe, string? ingredientsText, string? stepsText, IFormFile? imageFile)
         {
             if (string.IsNullOrEmpty(CurrentUser))
             {
@@ -269,6 +269,25 @@ namespace KitchenDiary.Controllers
                     .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
                     .Select((m, i) => new RecipeStep { StepNumber = i + 1, Text = m.Trim() })
                     .ToList();
+            }
+
+            if (!string.IsNullOrWhiteSpace(updatedRecipe.ImageUrl))
+            {
+                recipe.ImageUrl = updatedRecipe.ImageUrl.Trim();
+            }
+
+            if (imageFile != null && imageFile.Length > 0)
+            {
+                var folderPath = Path.Combine(_webHostEnvironment.WebRootPath, "images", "recipes");
+                Directory.CreateDirectory(folderPath);
+
+                var fileName = $"{Guid.NewGuid()}_{Path.GetFileName(imageFile.FileName)}";
+                var fullPath = Path.Combine(folderPath, fileName);
+
+                using var stream = new FileStream(fullPath, FileMode.Create);
+                imageFile.CopyTo(stream);
+
+                recipe.ImageUrl = $"/images/recipes/{fileName}";
             }
 
             _context.SaveChanges();

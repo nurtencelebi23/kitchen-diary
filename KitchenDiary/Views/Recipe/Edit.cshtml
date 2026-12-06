@@ -14,7 +14,7 @@
 
 <div class="container my-4">
     <div class="card border-0 shadow-sm rounded-4 p-4">
-        @using (Html.BeginForm("Edit", "Recipe", FormMethod.Post))
+        @using (Html.BeginForm("Edit", "Recipe", FormMethod.Post, new { enctype = "multipart/form-data" }))
         {
             @Html.HiddenFor(m => m.Id)
 
@@ -49,6 +49,12 @@
                 @Html.LabelFor(m => m.CategoryId, "Kategori", new { @class = "form-label fw-semibold" })
                 @Html.DropDownListFor(m => m.CategoryId, (SelectList)ViewBag.Categories, "Kategori seçin", new { @class = "form-select" })
             </div>
+
+            <div class="mb-3">
+                <label for="imageFile" class="form-label fw-semibold">Fotoğraf Seç</label>
+                <input type="file" class="form-control" id="imageFile" name="imageFile" accept="image/*" />
+            </div>
+
             <div class="mb-3">
                 @Html.Label("ingredientsText", "Malzemeler (her satıra bir malzeme)", new { @class = "form-label fw-semibold" })
                 @Html.TextArea("ingredientsText", (string)(ViewBag.IngredientsText ?? ""), new { @class = "form-control", rows = 5 })
