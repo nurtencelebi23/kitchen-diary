@@ -1,0 +1,63 @@
+﻿@model List<Recipe>
+@{
+    ViewData["Title"] = "Eklediğim Tarifler";
+}
+
+<section class="bg-light-custom py-5 mb-4 border-bottom">
+    <div class="container d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <span class="badge bg-white text-dark px-3 py-2 rounded-pill shadow-sm mb-2 border">
+                👤 @ViewBag.CurrentUser
+            </span>
+            <h1 class="fw-bold mb-1">Eklediğim Tarifler</h1>
+            <p class="text-muted mb-0">
+                Toplam <strong>@Model.Count</strong> tarif size ait
+            </p>
+        </div>
+
+        <a asp-controller="Recipe" asp-action="Create" class="btn btn-brand-primary">
+            + Yeni Tarif Ekle
+        </a>
+    </div>
+</section>
+
+<div class="container my-4">
+    @if (Model != null && Model.Any())
+    {
+        <div class="row g-4">
+            @foreach (var r in Model)
+            {
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="d-flex flex-column h-100">
+                        <partial name="_RecipeCard" model="r" />
+
+                        <div class="d-flex gap-2 mt-2">
+                            <a asp-controller="Recipe"
+                               asp-action="Edit"
+                               asp-route-id="@r.Id"
+                               class="btn btn-sm btn-outline-primary flex-fill">
+                                Güncelle
+                            </a>
+                            <a asp-controller="Recipe"
+                               asp-action="Delete"
+                               asp-route-id="@r.Id"
+                               class="btn btn-sm btn-outline-danger flex-fill"
+                               onclick="return confirm('Bu tarifi silmek istediğinize emin misiniz?');">
+                                Sil
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5 bg-light rounded-4">
+            <p class="text-muted mb-3">Henüz eklediğiniz bir tarif bulunmuyor.</p>
+            <a asp-controller="Recipe" asp-action="Create" class="btn btn-brand-primary">
+                İlk Tarifinizi Ekleyin
+            </a>
+        </div>
+    }
+</div>

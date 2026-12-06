@@ -1,0 +1,60 @@
+﻿@model KitchenDiary.Models.User
+@{
+    ViewData["Title"] = "Kayıt Ol";
+}
+
+<section class="bg-light-custom py-4 mb-4 border-bottom">
+    <div class="container">
+        <span class="badge bg-white text-dark px-3 py-2 rounded-pill shadow-sm mb-2 border">
+            📝 Yeni Hesap
+        </span>
+        <h1 class="fw-bold mb-0">Kayıt Ol</h1>
+    </div>
+</section>
+
+<div class="container my-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger rounded-3">@ViewBag.Error</div>
+                }
+
+                @using (Html.BeginForm("Register", "Account", FormMethod.Post))
+                {
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.FullName, "Ad Soyad", new { @class = "form-label fw-semibold" })
+                        @Html.TextBoxFor(m => m.FullName, new { @class = "form-control", placeholder = "Adınız Soyadınız" })
+                    </div>
+
+                    <div class="mb-3">
+                        @Html.LabelFor(m => m.Username, "Kullanıcı Adı", new { @class = "form-label fw-semibold" })
+                        @Html.TextBoxFor(m => m.Username, new { @class = "form-control", placeholder = "Kullanıcı adı belirleyin", required = "required" })
+                    </div>
+
+                    <div class="mb-4">
+                        @Html.LabelFor(m => m.Password, "Şifre", new { @class = "form-label fw-semibold" })
+                        @Html.PasswordFor(m => m.Password, new { @class = "form-control", placeholder = "Şifre belirleyin", required = "required" })
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label fw-semibold">E-posta</label>
+                        <input type="email" class="form-control" id="email" name="email" placeholder="ornek@mail.com" required />
+                    </div>
+
+                    <button type="submit" class="btn btn-brand-primary w-100 mb-3">
+                        Kayıt Ol ve Devam Et
+                    </button>
+
+                    <div class="text-center small text-muted">
+                        Zaten hesabın var mı?
+                        <a asp-controller="Account" asp-action="Login" class="link-brand fw-semibold">Giriş Yap</a>
+                    </div>
+
+
+                }
+            </div>
+        </div>
+    </div>
+</div>

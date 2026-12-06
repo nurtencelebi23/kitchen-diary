@@ -16,6 +16,9 @@ namespace KitchenDiary.Data
         public DbSet<Category> Categories { get; set; }
         public DbSet<Ingredient> Ingredients { get; set; }
         public DbSet<RecipeStep> RecipeSteps { get; set; }
+        // EKLENDİ: Kayıt olan kullanıcıları tutacak Users tablosu
+        public DbSet<User> Users { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

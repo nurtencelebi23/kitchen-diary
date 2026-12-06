@@ -11,34 +11,73 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
+    @{
+        var activeUser = Context.Session.GetString("Username");
+    }
+
     <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm sticky-top py-3">
         <div class="container">
-            <!-- Logo / Marka -->
-            <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">
+            <a class="navbar-brand fw-bold text-dark" asp-area="" asp-controller="Home" asp-action="Index">
                 🍳 Kitchen Diary
             </a>
 
-            <!-- Mobil Hamburger Butonu (Eksik olan kısım) -->
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
                     aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
-            <!-- Menü Linkleri (id="navbarContent" eklenmeli) -->
             <div class="collapse navbar-collapse justify-content-end" id="navbarContent">
-                <ul class="navbar-nav gap-2">
+                <ul class="navbar-nav align-items-lg-center gap-3">
                     <li class="nav-item">
-                        <a class="nav-link" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                        <a class="nav-link text-dark fw-semibold fs-6" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" asp-controller="Recipe" asp-action="Index">Tarifler</a>
+                        <a class="nav-link text-dark fw-semibold fs-6" asp-controller="Recipe" asp-action="Index">Tarifler</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" asp-controller="Category" asp-action="Index">Kategoriler</a>
+                        <a class="nav-link text-dark fw-semibold fs-6" asp-controller="Category" asp-action="Index">Kategoriler</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" asp-controller="Home" asp-action="About">Hakkımızda</a>
+                        <a class="nav-link text-dark fw-semibold fs-6" asp-controller="Home" asp-action="About">Hakkımızda</a>
                     </li>
+
+                    @if (!string.IsNullOrEmpty(activeUser))
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link text-dark fw-semibold fs-6" asp-controller="Recipe" asp-action="MyRecipes">Eklediklerim</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn nav-auth-btn px-3 py-1 fw-semibold" asp-controller="Recipe" asp-action="Create">+ Tarif Ekle</a>
+                        </li>
+                        <li class="nav-item dropdown">
+                            <a class="btn nav-auth-btn dropdown-toggle px-3 py-1 fw-semibold" href="#" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false">
+                                👤 @activeUser
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Account" asp-action="Profile">
+                                        Profil Detayı
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider" /></li>
+                                <li>
+                                    <a class="dropdown-item text-danger" asp-controller="Account" asp-action="Logout">
+                                        Çıkış Yap
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="btn nav-auth-btn px-3 py-1 fw-semibold" asp-controller="Account" asp-action="Login">Giriş Yap</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn nav-auth-btn px-3 py-1 fw-semibold" asp-controller="Account" asp-action="Register">Kayıt Ol</a>
+                        </li>
+                    }
                 </ul>
             </div>
         </div>

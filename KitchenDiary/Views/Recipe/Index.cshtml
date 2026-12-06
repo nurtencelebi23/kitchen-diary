@@ -1,11 +1,10 @@
-﻿
-@model List<Recipe>
+﻿@model List<Recipe>
 @{
     ViewData["Title"] = "Tüm Tarifler";
 }
 
 <!-- Başlık ve Üst Bölüm -->
-<section class="bg-light-custom py-5 mb-5 border-bottom">
+<section class="bg-light-custom py-5 mb-4 border-bottom">
     <div class="container">
         <div class="row align-items-center">
             <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
@@ -13,34 +12,58 @@
                     📖 Tarif Kütüphanesi
                 </span>
                 <h1 class="fw-bold mb-1">Tüm Tarifler</h1>
-                <p class="text-muted mb-0">Toplam <strong>@Model.Count</strong> özel tarif keşfedilmeyi bekliyor</p>
-                @* Tarif ekleme kısmı*@                
-                <a asp-controller="Recipe" asp-action="Create" class="btn btn-brand-primary mt-3">
-                    + Yeni Tarif Ekle
-                </a>
+                <p class="text-muted mb-0">Toplam <strong>@Model.Count</strong> onaylı tarif keşfedilmeyi bekliyor</p>
+                @if (!string.IsNullOrEmpty(Context.Session.GetString("Username")))
+                {
+                    <a asp-controller="Recipe" asp-action="Create" class="btn btn-brand-primary mt-3">
+                        + Yeni Tarif Ekle
+                    </a>
+                }
             </div>
-            
-            <!-- Arama Kutusu (Görsel Zenginlik için) -->
+
+            <!-- Arama Kutusu -->
             <div class="col-md-6">
-                <div class="input-group input-group-lg shadow-sm rounded-4 overflow-hidden bg-white border">
+                <form asp-controller="Recipe" asp-action="Index" method="get"
+                      class="input-group input-group-lg shadow-sm rounded-4 overflow-hidden bg-white border">
                     <span class="input-group-text bg-transparent border-0 pe-1 text-muted">🔍</span>
-                    <input type="text" class="form-control border-0 fs-6 shadow-none" placeholder="Tarif veya malzeme ara...">
-                    <button class="btn btn-primary-custom px-4" type="button">Ara</button>
-                </div>
+                    <input type="text"
+                           name="search"
+                           value="@ViewBag.Search"
+                           class="form-control border-0 fs-6 shadow-none"
+                           placeholder="Tarif veya malzeme ara...">
+                    <button class="btn btn-primary-custom px-4" type="submit">Ara</button>
+                </form>
+            </div>
             </div>
         </div>
     </div>
 </section>
 
-<div class="container my-4">
-    <div class="row g-4">
-        @foreach (var r in Model)
-        {
-            <div class="col-12 col-md-6 col-lg-4">
-                <!-- PartialView -->
-                <partial name="_RecipeCard" model="r" />
-            </div>
-        }
-    </div>
+<!-- Kategoriler (ViewComponent) -->
+<div class="container mb-4">
+    <vc:category-list />
 </div>
-<vc:category-list />
+
+<!-- Tüm Tarifler Listesi -->
+<div class="container my-4">
+    <h2 class="fw-bold mb-4">Tüm Tarifler</h2>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="row g-4">
+            @foreach (var r in Model)
+            {
+                <div class="col-12 col-md-6 col-lg-4">
+                    <!-- PartialView -->
+                    <partial name="_RecipeCard" model="r" />
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5 bg-light rounded-4">
+            <p class="text-muted mb-0">Henüz onaylanmış tarif bulunmuyor.</p>
+        </div>
+    }
+</div>

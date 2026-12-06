@@ -178,3 +178,16 @@ h1, h2, h3, h4, h5, h6, .navbar-brand {
     width: 100% !important;
     object-fit: cover !important;
 }
+.nav-auth-btn {
+    border: 1.5px solid #198754;
+    color: #198754;
+    background-color: transparent;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+}
+
+    .nav-auth-btn:hover,
+    .nav-auth-btn:focus {
+        background-color: #198754;
+        color: #ffffff;
+    }

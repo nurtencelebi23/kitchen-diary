@@ -3,44 +3,70 @@
     ViewData["Title"] = "Tarif Güncelle";
 }
 
-<div class="container my-5">
-    <h2 class="fw-bold mb-4">Tarif Güncelle</h2>
+<section class="bg-light-custom py-4 mb-4 border-bottom">
+    <div class="container">
+        <span class="badge bg-white text-dark px-3 py-2 rounded-pill shadow-sm mb-2 border">
+            ✏️ Tarif Düzenleme
+        </span>
+        <h1 class="fw-bold mb-0">Tarif Güncelle</h1>
+    </div>
+</section>
 
-    @using (Html.BeginForm("Edit", "Recipe", FormMethod.Post))
-    {
-        @Html.HiddenFor(m => m.Id)
+<div class="container my-4">
+    <div class="card border-0 shadow-sm rounded-4 p-4">
+        @using (Html.BeginForm("Edit", "Recipe", FormMethod.Post))
+        {
+            @Html.HiddenFor(m => m.Id)
 
-        <div class="mb-3">
-            @Html.LabelFor(m => m.Title, "Başlık", new { @class = "form-label" })
-            @Html.TextBoxFor(m => m.Title, new { @class = "form-control" })
-        </div>
-
-        <div class="mb-3">
-            @Html.LabelFor(m => m.Description, "Açıklama", new { @class = "form-label" })
-            @Html.TextAreaFor(m => m.Description, new { @class = "form-control", rows = 3 })
-        </div>
-
-        <div class="row mb-3">
-            <div class="col-md-4">
-                @Html.LabelFor(m => m.PrepTime, "Hazırlama (dk)", new { @class = "form-label" })
-                @Html.TextBoxFor(m => m.PrepTime, new { @class = "form-control", type = "number" })
+            <div class="mb-3">
+                @Html.LabelFor(m => m.Title, "Başlık", new { @class = "form-label fw-semibold" })
+                @Html.TextBoxFor(m => m.Title, new { @class = "form-control", required = "required" })
             </div>
-            <div class="col-md-4">
-                @Html.LabelFor(m => m.CookTime, "Pişirme (dk)", new { @class = "form-label" })
-                @Html.TextBoxFor(m => m.CookTime, new { @class = "form-control", type = "number" })
-            </div>
-            <div class="col-md-4">
-                @Html.LabelFor(m => m.Servings, "Kaç kişilik", new { @class = "form-label" })
-                @Html.TextBoxFor(m => m.Servings, new { @class = "form-control", type = "number" })
-            </div>
-        </div>
 
-        <div class="mb-3">
-            @Html.LabelFor(m => m.CategoryId, "Kategori", new { @class = "form-label" })
-            @Html.DropDownListFor(m => m.CategoryId, (SelectList)ViewBag.Categories, new { @class = "form-select" })
-        </div>
+            <div class="mb-3">
+                @Html.LabelFor(m => m.Description, "Açıklama", new { @class = "form-label fw-semibold" })
+                @Html.TextAreaFor(m => m.Description, new { @class = "form-control", rows = 4, required = "required" })
+            </div>
 
-        <button type="submit" class="btn btn-primary">Kaydet ve Güncelle</button>
-        <a asp-action="Index" class="btn btn-secondary">İptal</a>
-    }
+            <div class="row g-3 mb-3">
+                <div class="col-md-4">
+                    @Html.LabelFor(m => m.PrepTime, "Hazırlama Süresi (dk)", new { @class = "form-label fw-semibold" })
+                    @Html.TextBoxFor(m => m.PrepTime, new { @class = "form-control", type = "number", min = "0" })
+                </div>
+
+                <div class="col-md-4">
+                    @Html.LabelFor(m => m.CookTime, "Pişirme Süresi (dk)", new { @class = "form-label fw-semibold" })
+                    @Html.TextBoxFor(m => m.CookTime, new { @class = "form-control", type = "number", min = "0" })
+                </div>
+
+                <div class="col-md-4">
+                    @Html.LabelFor(m => m.Servings, "Kaç Kişilik", new { @class = "form-label fw-semibold" })
+                    @Html.TextBoxFor(m => m.Servings, new { @class = "form-control", type = "number", min = "1" })
+                </div>
+            </div>
+
+            <div class="mb-4">
+                @Html.LabelFor(m => m.CategoryId, "Kategori", new { @class = "form-label fw-semibold" })
+                @Html.DropDownListFor(m => m.CategoryId, (SelectList)ViewBag.Categories, "Kategori seçin", new { @class = "form-select" })
+            </div>
+            <div class="mb-3">
+                @Html.Label("ingredientsText", "Malzemeler (her satıra bir malzeme)", new { @class = "form-label fw-semibold" })
+                @Html.TextArea("ingredientsText", (string)(ViewBag.IngredientsText ?? ""), new { @class = "form-control", rows = 5 })
+            </div>
+
+            <div class="mb-4">
+                @Html.Label("stepsText", "Hazırlanışı (her satıra bir adım)", new { @class = "form-label fw-semibold" })
+                @Html.TextArea("stepsText", (string)(ViewBag.StepsText ?? ""), new { @class = "form-control", rows = 5 })
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-brand-primary">
+                    Değişiklikleri Kaydet
+                </button>
+                <a asp-controller="Recipe" asp-action="MyRecipes" class="btn btn-outline-secondary">
+                    İptal
+                </a>
+            </div>
+        }
+    </div>
 </div>

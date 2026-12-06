@@ -1,0 +1,47 @@
+﻿@{
+    ViewData["Title"] = "Giriş Yap";
+}
+
+<section class="bg-light-custom py-4 mb-4 border-bottom">
+    <div class="container">
+        <span class="badge bg-white text-dark px-3 py-2 rounded-pill shadow-sm mb-2 border">
+            🔑 Kullanıcı Girişi
+        </span>
+        <h1 class="fw-bold mb-0">Giriş Yap</h1>
+    </div>
+</section>
+
+<div class="container my-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger rounded-3">@ViewBag.Error</div>
+                }
+
+                @using (Html.BeginForm("Login", "Account", FormMethod.Post))
+                {
+                    <div class="mb-3">
+                        @Html.Label("username", "Kullanıcı Adı", new { @class = "form-label fw-semibold" })
+                        @Html.TextBox("username", null, new { @class = "form-control", placeholder = "Kullanıcı adınız", required = "required" })
+                    </div>
+
+                    <div class="mb-4">
+                        @Html.Label("password", "Şifre", new { @class = "form-label fw-semibold" })
+                        @Html.Password("password", null, new { @class = "form-control", placeholder = "Şifreniz", required = "required" })
+                    </div>
+
+                    <button type="submit" class="btn btn-brand-primary w-100 mb-3">
+                        Giriş Yap
+                    </button>
+
+                    <div class="text-center small text-muted">
+                        Henüz hesabın yok mu?
+                        <a asp-controller="Account" asp-action="Register" class="link-brand fw-semibold">Kayıt Ol</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

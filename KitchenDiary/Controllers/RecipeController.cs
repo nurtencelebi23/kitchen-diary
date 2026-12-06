@@ -22,10 +22,46 @@ namespace KitchenDiary.Controllers
             _webHostEnvironment = webHostEnvironment;
         }
 
+        // Oturumdaki aktif kullanıcı adını okur
+        private string? CurrentUser => HttpContext.Session.GetString("Username");
+
         // /Recipe veya /Recipe/Index
-        public IActionResult Index()
+        // Kayıt olmayan ziyaretçiler de dahil onaylanmış tarifleri listeler
+        public IActionResult Index(string? search)
         {
-            return View(_context.Recipes.ToList());
+            ViewBag.Search = search;
+
+            var query = _context.Recipes
+                .Where(r => r.IsApproved)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(search))
+            {
+                var term = search.Trim().ToLower();
+                query = query.Where(r =>
+                    r.Title.ToLower().Contains(term) ||
+                    r.Description.ToLower().Contains(term));
+            }
+
+            var recipes = query.ToList();
+            return View(recipes);
+        }
+
+        // /Recipe/MyRecipes
+        // Giriş yapmış kullanıcının kendi eklediği tarifleri listeler
+        public IActionResult MyRecipes()
+        {
+            if (string.IsNullOrEmpty(CurrentUser))
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            var myRecipes = _context.Recipes
+                .Where(r => r.OwnerUsername == CurrentUser)
+                .ToList();
+
+            ViewBag.CurrentUser = CurrentUser;
+            return View(myRecipes);
         }
 
         // /Recipe/Details/3
@@ -46,12 +82,17 @@ namespace KitchenDiary.Controllers
         }
 
         /* GET: /Recipe/Create
-        Formu BOŞ olarak gösterir. 
+        Formu BOŞ olarak gösterir.
         */
-
         [HttpGet]
         public IActionResult Create()
         {
+            // Giriş yapmamış kullanıcı doğrudan tarif ekleyemesin
+            if (string.IsNullOrEmpty(CurrentUser))
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
             // Açılır liste için: "Id" arka planda gönderilen değer, "Name" ekranda görünen yazı.
             //Kategori ismini, Tarifte tutmadığımız için
             ViewBag.Categories = new SelectList(_context.Categories, "Id", "Name");
@@ -67,6 +108,10 @@ namespace KitchenDiary.Controllers
         [HttpPost]
         public IActionResult Create(RecipeCreateViewModel model)
         {
+            if (string.IsNullOrEmpty(CurrentUser))
+            {
+                return RedirectToAction("Login", "Account");
+            }
 
             if (!ModelState.IsValid)
             {
@@ -115,6 +160,8 @@ namespace KitchenDiary.Controllers
                     CategoryId = model.CategoryId ?? 0,
                     Rating = 0,
                     ImageUrl = imageUrl,
+                    OwnerUsername = CurrentUser, // Tarifi ekleyen kullanıcı kaydedilir
+                    IsApproved = true, // Şimdilik onaylanmış olarak kaydedilir
                     Ingredients = model.IngredientsText
                         .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
                         .Select(m => new Ingredient { Text = m.Trim() })
@@ -128,7 +175,7 @@ namespace KitchenDiary.Controllers
                 _context.Recipes.Add(recipe);
                 _context.SaveChanges();
 
-                return RedirectToAction("Index");
+                return RedirectToAction("MyRecipes");
             }
             catch (Exception ex)
             {
@@ -137,28 +184,66 @@ namespace KitchenDiary.Controllers
                 return View(model);
             }
         }
+
         // GET: /Recipe/Edit/3
+        // Yalnızca tarifin sahibi kendi tarifini düzenleyebilir
         [HttpGet]
         public IActionResult Edit(int id)
         {
-            var recipe = _context.Recipes.Find(id);
+            if (string.IsNullOrEmpty(CurrentUser))
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            var recipe = _context.Recipes
+                .Include(r => r.Ingredients)
+                .Include(r => r.Steps)
+                .FirstOrDefault(r => r.Id == id);
+
             if (recipe == null)
             {
                 return NotFound();
             }
 
+            if (recipe.OwnerUsername != CurrentUser)
+            {
+                return Forbid();
+            }
+
             ViewBag.Categories = new SelectList(_context.Categories, "Id", "Name", recipe.CategoryId);
+            ViewBag.IngredientsText = recipe.Ingredients != null
+                ? string.Join(Environment.NewLine, recipe.Ingredients.Select(i => i.Text))
+                : string.Empty;
+            ViewBag.StepsText = recipe.Steps != null
+                ? string.Join(Environment.NewLine, recipe.Steps.OrderBy(s => s.StepNumber).Select(s => s.Text))
+                : string.Empty;
+
             return View(recipe);
         }
 
         // POST: /Recipe/Edit
+        // Güncellenen tarif bilgilerini, malzemeleri ve adımları veritabanına kaydeder
         [HttpPost]
-        public IActionResult Edit(Recipe updatedRecipe)
+        public IActionResult Edit(Recipe updatedRecipe, string? ingredientsText, string? stepsText)
         {
-            var recipe = _context.Recipes.Find(updatedRecipe.Id);
+            if (string.IsNullOrEmpty(CurrentUser))
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
+            var recipe = _context.Recipes
+                .Include(r => r.Ingredients)
+                .Include(r => r.Steps)
+                .FirstOrDefault(r => r.Id == updatedRecipe.Id);
+
             if (recipe == null)
             {
                 return NotFound();
+            }
+
+            if (recipe.OwnerUsername != CurrentUser)
+            {
+                return Forbid();
             }
 
             recipe.Title = updatedRecipe.Title;
@@ -168,21 +253,45 @@ namespace KitchenDiary.Controllers
             recipe.Servings = updatedRecipe.Servings;
             recipe.CategoryId = updatedRecipe.CategoryId;
 
+            if (ingredientsText != null)
+            {
+                _context.Ingredients.RemoveRange(recipe.Ingredients);
+                recipe.Ingredients = ingredientsText
+                    .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Select(m => new Ingredient { Text = m.Trim() })
+                    .ToList();
+            }
+
+            if (stepsText != null)
+            {
+                _context.RecipeSteps.RemoveRange(recipe.Steps);
+                recipe.Steps = stepsText
+                    .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                    .Select((m, i) => new RecipeStep { StepNumber = i + 1, Text = m.Trim() })
+                    .ToList();
+            }
+
             _context.SaveChanges();
-            return RedirectToAction("Index");
+            return RedirectToAction("MyRecipes");
         }
 
-        // GET veya POST: /Recipe/Delete/3
+        // /Recipe/Delete/3
+        // Yalnızca tarifin sahibi kendi tarifini veritabanından siler
         public IActionResult Delete(int id)
         {
+            if (string.IsNullOrEmpty(CurrentUser))
+            {
+                return RedirectToAction("Login", "Account");
+            }
+
             var recipe = _context.Recipes.Find(id);
-            if (recipe != null)
+            if (recipe != null && recipe.OwnerUsername == CurrentUser)
             {
                 _context.Recipes.Remove(recipe);
                 _context.SaveChanges();
             }
 
-            return RedirectToAction("Index");
+            return RedirectToAction("MyRecipes");
         }
     }
 }
